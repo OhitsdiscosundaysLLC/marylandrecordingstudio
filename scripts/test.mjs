@@ -180,6 +180,42 @@ try {
       assert.ok(h.includes('maps.app.goo.gl/mYL9zgRThxWeSNHd9'), `${p} links to Google`);
     }
   });
+  await t('Resend webhook signature: valid accepted, tampered/stale rejected', async () => {
+    const crypto = await import('node:crypto');
+    const { verifySvix } = await import('../api/_lib/routes/resend-webhook.js');
+    const secret = 'whsec_' + Buffer.from('test-secret-key-123').toString('base64');
+    const raw = '{"type":"email.delivered","data":{"email_id":"abc"}}', id = 'msg_1', ts = String(Math.floor(Date.now() / 1000));
+    const sig = crypto.createHmac('sha256', Buffer.from('test-secret-key-123')).update(`${id}.${ts}.${raw}`).digest('base64');
+    assert.ok(verifySvix(raw, { 'svix-id': id, 'svix-timestamp': ts, 'svix-signature': 'v1,' + sig }, secret));
+    assert.ok(!verifySvix(raw + ' ', { 'svix-id': id, 'svix-timestamp': ts, 'svix-signature': 'v1,' + sig }, secret));
+    assert.ok(!verifySvix(raw, { 'svix-id': id, 'svix-timestamp': String(+ts - 3600), 'svix-signature': 'v1,' + sig }, secret));
+  });
+  await t('Square webhook signature check', async () => {
+    const crypto = await import('node:crypto');
+    const { verifySquare } = await import('../api/_lib/routes/square-webhook.js');
+    const url = 'https://www.marylandrecordingstudio.com/api/integrations/square', raw = '{"type":"payment.updated"}';
+    const sig = crypto.createHmac('sha256', 'k').update(url + raw).digest('base64');
+    assert.ok(verifySquare(raw, sig, 'k', url));
+    assert.ok(!verifySquare(raw, sig, 'other', url));
+  });
+  await t('Webhooks refuse unsigned requests', async () => {
+    for (const op of ['resend', 'square']) { const r = await fetch(base + '/api/integrations/' + op, { method: 'POST', body: '{}' }); assert.ok([401, 503].includes(r.status), op + ' ' + r.status); }
+  });
+  await t('Outreach seed keeps all 104 prospects and only real published emails', async () => {
+    const fs = await import('node:fs');
+    const seed = JSON.parse(fs.readFileSync(path.join(root, 'content/outreach-seed.json'), 'utf8'));
+    assert.equal(seed.length, 104); assert.equal(seed.filter((r) => r.priority === 'High').length, 30);
+    assert.equal(seed.filter((r) => r.msg_no).length, 30);
+    const csv = fs.readFileSync(path.join(root, 'docs/backlink-prospects.csv'), 'utf8') + fs.readFileSync(path.join(root, 'scripts/outreach-seed.mjs'), 'utf8');
+    for (const r of seed) if (r.email) assert.ok(csv.includes(r.email), 'email not sourced: ' + r.email);
+    assert.ok(!seed.some((r) => /ohitsdiscosundays/i.test(r.email || '')), 'admin inbox in outreach');
+  });
+  await t('No Resend key or secrets in the built site', async () => {
+    let out = '';
+    try { out = execFileSync('grep', ['-rlE', 're_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9+/=]{20,}|sk-[A-Za-z0-9_-]{20,}', path.join(root, 'dist')], { encoding: 'utf8' }).trim(); }
+    catch (e) { if (e.status !== 1) throw e; }
+    assert.equal(out, '', 'secret-like string in ' + out);
+  });
   await t('GET /api/instagram reports configuration honestly', async () => {
     const d = await (await fetch(base + '/api/instagram')).json();
     assert.ok(Array.isArray(d.posts));

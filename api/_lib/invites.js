@@ -9,7 +9,8 @@ const norm = (e) => String(e || '').trim().toLowerCase();
 const sig = (e) => crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET || 'x').update('optout:' + norm(e)).digest('base64url').slice(0, 22);
 export const unsubscribeUrl = (e) => `${siteBase()}/api/admin?action=unsubscribe&e=${encodeURIComponent(Buffer.from(norm(e)).toString('base64url'))}&s=${sig(e)}`;
 export const verifyOptout = (e64, s) => { const e = Buffer.from(String(e64 || ''), 'base64url').toString(); return e && s === sig(e) ? e : null; };
-export const customerEmailReady = () => Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL);
+import { senderReady } from './email-config.js';
+export const customerEmailReady = () => senderReady();
 
 export async function optedOut(email) {
   const h = crypto.createHash('sha256').update(norm(email)).digest('hex');
@@ -52,7 +53,7 @@ export async function sendRebookReminder({ email, name = '', bookingId, link, se
   const subject = 'Ready for your next session?';
   const html = `<div style="font:15px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#111;max-width:560px"><p>Hi${first ? ' ' + first : ''},</p><p>It has been a little while since your last ${svc ? svc + ' ' : ''}session at Maryland Recording Studio by Disco Sundays. Whenever you are ready to keep the momentum going, you can book the same session again in one tap.</p><p><a href="${link}" style="display:inline-block;background:#ffa630;color:#111;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:700">Book again</a></p><p>Not sure what you need next? Just reply to this email and the team will help.</p><p>The Disco Sundays team</p><p style="color:#888;font-size:12px">You received this because you booked with Disco Sundays. The link above is personal and expires in 14 days. <a href="${unsubscribeUrl(email)}">Stop these emails</a>.</p></div>`;
   const text = `Hi${first ? ' ' + first : ''},\n\nReady for your next session at Maryland Recording Studio by Disco Sundays? Book the same session again: ${link}\n\nStop these emails: ${unsubscribeUrl(email)}`;
-  const r = await sendEmail({ dedupKey: `rebook:${bookingId || email}`, kind: 'rebook_reminder', to: email, subject, html, text, ref: source, replyTo: process.env.CONTACT_TO_EMAIL || undefined });
+  const r = await sendEmail({ dedupKey: `rebook:${bookingId || email}`, kind: 'rebook_reminder', to: email, subject, html, text, ref: source, replyTo: undefined });
   await log(r.status, r.error || null);
   return r;
 }

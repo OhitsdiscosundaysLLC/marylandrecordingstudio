@@ -9,7 +9,9 @@ import { whatsappMissing } from './_lib/routes/whatsapp.js';
 import { phoneMissing } from './_lib/routes/phone.js';
 import hqPage from './_lib/routes/hq.js';
 import { buildWeeklyReport } from './_lib/report.js';
-import { sendEmail, layoutEmail, emailConfigured, dashboardUrl } from './_lib/notify.js';
+import { sendEmail, layoutEmail, emailConfigured, dashboardUrl, siteBase } from './_lib/notify.js';
+import * as outreach from './_lib/outreach.js';
+import { emailStatus, adminEmail, senderReady } from './_lib/email-config.js';
 import { sendReviewInvite, sendRebookReminder, verifyOptout, optOut, customerEmailReady } from './_lib/invites.js';
 import { squareHealth, endedBookings, customer, availability, upcomingFor } from './_lib/availability.js';
 import { slugsForVariations, againLink } from './_lib/routes/book-again.js';
@@ -220,14 +222,50 @@ export default async function handler(req, res) {
         return send(res, 200, { items: [
           { name: 'OpenAI (AI assistant, voice, insights)', ok: openaiConfigured(), note: openaiConfigured() ? 'OPENAI_API_KEY is set (server-side only).' : 'Set OPENAI_API_KEY in Vercel → Project → Settings → Environment Variables.' },
           { name: 'Database (analytics, leads, projects)', ok: true, note: 'Supabase project connected.' },
-          { name: 'Email alerts for new leads/projects', ok: emailConfigured(), note: emailConfigured() ? 'Resend is set up.' : 'Optional: add RESEND_API_KEY and CONTACT_TO_EMAIL in Vercel to get an email for every enquiry and upload. Everything is saved here either way.' },
+          { name: 'Email alerts for new leads/projects', ok: emailConfigured(), note: emailConfigured() ? 'Resend key and ADMIN_NOTIFICATION_EMAIL are set.' : 'Add RESEND_API_KEY and ADMIN_NOTIFICATION_EMAIL in Vercel to get an email for every enquiry and upload. Everything is saved here either way.' },
           { name: 'WhatsApp assistant', ok: !whatsappMissing().length, note: whatsappMissing().length ? `Ready to connect. Add ${whatsappMissing().join(', ')} in Vercel, then set the Meta webhook to /api/integrations/whatsapp.` : 'Connected.' },
           { name: 'AI phone receptionist', ok: !phoneMissing().length, note: phoneMissing().length ? 'Ready to connect. Point a Twilio Elastic SIP trunk at OpenAI Realtime SIP, create an OpenAI webhook to /api/integrations/phone, and add OPENAI_WEBHOOK_SECRET in Vercel.' : 'Connected.' },
           { name: 'Square live availability & bookings', ok: squareConfigured(), note: squareConfigured() ? 'SQUARE_ACCESS_TOKEN is set. See the Square check below.' : 'Add SQUARE_ACCESS_TOKEN (production, scopes APPOINTMENTS_READ, ITEMS_READ, CUSTOMERS_READ) in Vercel to show real open times, power automatic review invitations and booking data.' },
           { name: 'Google reviews on the website', ok: reviewsConfigured(), note: reviewsConfigured() ? 'GOOGLE_PLACES_API_KEY is set; reviews refresh daily.' : 'Add GOOGLE_PLACES_API_KEY (Google Cloud, Places API (New) enabled, restricted to this API) to show your genuine Google reviews. Your Google Business Profile is not changed.' },
-          { name: 'Emails to customers (review invitations)', ok: customerEmailReady(), note: customerEmailReady() ? 'Sender domain set.' : 'Needs RESEND_API_KEY plus CONTACT_FROM_EMAIL on a domain verified in Resend (e.g. hello@marylandrecordingstudio.com).' },
+          { name: 'Emails to customers (review invitations)', ok: customerEmailReady(), note: customerEmailReady() ? 'Sender domain set.' : 'Needs EMAIL_FROM on marylandrecordingstudio.com once the domain is verified in Resend (DNS records at GoDaddy).' },
           { name: 'Scheduled jobs (weekly report, review invites)', ok: Boolean(process.env.CRON_SECRET), note: process.env.CRON_SECRET ? 'Runs daily at about 8 am Eastern; weekly report on Mondays.' : 'CRON_SECRET not set.' },
         ] }, H);
+      }
+      case 'outreach': {
+        if (req.method !== 'POST') return send(res, 200, { items: await outreach.list(), statuses: outreach.STATUSES, senderReady: senderReady() }, H);
+        const { op, id, ids, patch, url: pageUrl } = body;
+        if (op === 'update') return send(res, 200, { row: await outreach.update(id, patch) }, H);
+        if (op === 'approve') return send(res, 200, { row: await outreach.update(id, { ...(patch || {}), status: 'Approved' }) }, H);
+        if (op === 'reject') return send(res, 200, { row: await outreach.update(id, { status: 'Rejected' }) }, H);
+        if (op === 'send') return send(res, 200, await outreach.sendApproved(ids), H);
+        if (op === 'followup') {
+          const row = (await outreach.list()).find((r) => r.id === id);
+          if (!row || !row.date_sent) return send(res, 400, { error: 'not sent yet' }, H);
+          if (row.followups >= 1) return send(res, 400, { error: 'One follow-up already sent; no more.' }, H);
+          return send(res, 200, { row: await outreach.update(id, { body: outreach.followupText(row), followup_pending: true, status: 'Follow-up required' }) }, H);
+        }
+        if (op === 'verify') return send(res, 200, await outreach.verifyBacklink(id, pageUrl), H);
+        return send(res, 400, { error: 'bad op' }, H);
+      }
+      case 'email': {
+        const key = process.env.RESEND_API_KEY;
+        const rs = (path, init = {}) => fetch(`https://api.resend.com${path}`, { ...init, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }).then(async (r) => ({ status: r.status, data: await r.json().catch(() => ({})) }));
+        if (!key) return send(res, 200, { status: emailStatus(), domain: null }, H);
+        const domains = (await rs('/domains')).data?.data || [];
+        const dom = domains.find((d) => d.name === 'marylandrecordingstudio.com') || null;
+        if (req.method === 'POST' && body.op === 'verify_domain' && dom) return send(res, 200, (await rs(`/domains/${dom.id}/verify`, { method: 'POST' })), H);
+        if (req.method === 'POST' && body.op === 'test') {
+          const r = await sendEmail({ dedupKey: `test:${Date.now()}`, kind: 'test', subject: 'Test: Maryland Recording Studio email is working', html: layoutEmail('Email test', [['Destination', adminEmail()], ['Sender', process.env.EMAIL_FROM || 'Resend test sender (domain not verified yet)']], { intro: 'This is a test from your website. Notifications for enquiries, uploads, bookings and errors go to this inbox.', cta: { label: 'Open dashboard', url: dashboardUrl('alerts') } }), text: 'Test email from your website. Notifications are working.' });
+          return send(res, 200, r, H);
+        }
+        if (req.method === 'POST' && body.op === 'setup_webhook') {
+          const endpoint = `${siteBase()}/api/integrations/resend`;
+          const existing = ((await rs('/webhooks')).data?.data || []).find((w) => w.endpoint === endpoint);
+          if (existing) return send(res, 200, { exists: true, id: existing.id }, H);
+          const r = await rs('/webhooks', { method: 'POST', body: JSON.stringify({ endpoint, events: ['email.sent', 'email.delivered', 'email.delivery_delayed', 'email.bounced', 'email.complained', 'email.failed'] }) });
+          return send(res, 200, r, H); // includes the one-time signing secret, to be stored as RESEND_WEBHOOK_SECRET
+        }
+        return send(res, 200, { status: emailStatus(), domain: dom && { name: dom.name, status: dom.status, region: dom.region } }, H);
       }
       default: return send(res, 400, { error: 'Unknown action' }, H);
     }

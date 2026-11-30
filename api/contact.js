@@ -1,11 +1,12 @@
 // POST /api/contact: validates an enquiry and emails it to the studio via Resend.
-// Required env: RESEND_API_KEY, CONTACT_TO_EMAIL. Optional: CONTACT_FROM_EMAIL (a verified sender).
+// Email settings live in api/_lib/email-config.js (RESEND_API_KEY, ADMIN_NOTIFICATION_EMAIL, EMAIL_FROM).
 // If email isn't configured it returns 503, and the form tells the visitor to email or call instead.
 // It never pretends a message was sent.
 import { send, readJSONBody } from './_lib/http.js';
 import crypto from 'node:crypto';
 import { rpc, dbConfigured } from './_lib/db.js';
-import { leadAlert } from './_lib/notify.js';
+import { layoutEmail, leadAlert, sendEmail } from './_lib/notify.js';
+import { senderReady, adminReady } from './_lib/email-config.js';
 
 const hits = new Map(); // best-effort per-instance rate limit
 const WINDOW = 10 * 60 * 1000, MAX = 5;
@@ -49,8 +50,6 @@ export default async function handler(req, res) {
   if (data.preferredDate && !/^\d{4}-\d{2}-\d{2}$/.test(data.preferredDate)) fields.preferredDate = 'Please choose a valid date.';
   if (Object.keys(fields).length) return send(res, 400, { ok: false, error: 'validation', fields });
 
-  const key = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
   // Every enquiry is saved to the private dashboard (Leads), so nothing is lost even without email.
   let saved = false;
   if (dbConfigured()) {
@@ -69,7 +68,15 @@ export default async function handler(req, res) {
   try {
     alert = await leadAlert({ type: 'Contact form enquiry', dedupKey: `contact:${data.email}:${crypto.createHash('sha256').update(data.message).digest('hex').slice(0, 16)}`, name: data.name, email: data.email, phone: data.phone, service: data.service, details: data.message, extra: [['Preferred date', data.preferredDate]] });
   } catch (err) { console.error('[api/contact] alert', err.message); }
+  // Confirmation to the customer: only states that the message was received (never a booking or payment).
+  if ((saved || alert.status === 'sent') && senderReady()) {
+    const first = data.name.split(' ')[0];
+    await sendEmail({ dedupKey: `contact-confirm:${data.email}:${crypto.createHash('sha256').update(data.message).digest('hex').slice(0, 16)}`, kind: 'customer_confirmation', to: data.email, ref: 'contact',
+      subject: 'We got your message: Maryland Recording Studio',
+      html: layoutEmail(`Thanks, ${first}. We got your message.`, [['Your message', data.message], ['Service', data.service], ['Preferred date', data.preferredDate]].filter(([, v]) => v), { intro: 'Thanks for reaching out to Maryland Recording Studio by Disco Sundays. This confirms we received your message. It is not a booking. The team will reply to this email address soon.', cta: { label: 'See services and book online', url: 'https://www.marylandrecordingstudio.com/services' } }),
+      text: `Thanks, ${first}. We received your message (this is not a booking). The team will reply soon.\n\nYour message:\n${data.message}\n\nServices and online booking: https://www.marylandrecordingstudio.com/services` }).catch((e) => console.error('[api/contact] confirm', e.message));
+  }
   if (saved || alert.status === 'sent') return send(res, 200, { ok: true });
-  if (!key || !to) return send(res, 503, { ok: false, error: 'not_configured' });
+  if (!adminReady()) return send(res, 503, { ok: false, error: 'not_configured' });
   return send(res, 502, { ok: false, error: 'send_failed' });
 }
