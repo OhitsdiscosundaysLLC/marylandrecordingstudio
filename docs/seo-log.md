@@ -11,6 +11,116 @@ Google Business Profile: **out of scope; never edited.** The listing data (name,
 - Lighthouse, mobile, before this week's fixes: every page except the home page scored 98–100 on SEO, best practices and accessibility. The home page scored 84 because of layout shift (CLS 0.21) and a console error. Both have been fixed and re-measured; see the latest entry.
 - There is no Search Console access yet, so there is no baseline for impressions, clicks or average position.
 
+## 2026-11-30 (Mon): weekly SEO check
+
+### Google Search Console: Performance (last 28 days; data available 2026-11-24 → 2026-11-28)
+First real Search Console data since the property was verified on 2026-11-25.
+
+| Metric | Value |
+|---|---|
+| Clicks | **0** |
+| Impressions | **87** |
+| Average CTR | 0% |
+| Average position | **54** |
+
+**Queries (all 21 with impressions):**
+| Query | Impr. | Avg. pos. |
+|---|---|---|
+| business podcast services maryland | 8 | 34.4 |
+| podcast production company maryland | 6 | 30.8 |
+| maryland studios | 6 | 54.5 |
+| recording studios baltimore md | 5 | 60.0 |
+| recording studios in baltimore maryland | 5 | 60.2 |
+| how to prepare for a vocal recording session | 5 | 77.8 |
+| disco sundays | 2 | 4.5 |
+| maryland recording studio | 2 | 5.5 |
+| md recording studio | 2 | 56.0 |
+| baltimore recording studio | 2 | 67.0 |
+| how much does recording in a studio cost | 2 | 81.5 |
+| recording studio prices | 2 | 92.5 |
+| recording studio prices near me | 1 | 1.0 |
+| baltimore music studio | 1 | 52.0 |
+| cost of recording studio session | 1 | 54.0 |
+| recording studios in baltimore | 1 | 56.0 |
+| baltimore recording studios | 1 | 59.0 |
+| recording studios baltimore | 1 | 60.0 |
+| how much does it cost to rent a recording studio | 1 | 73.0 |
+| how much does a studio session cost | 1 | 91.0 |
+| recording studio rates | 1 | 99.0 |
+
+Most queries have 1–8 impressions, so their positions will move a lot from week to week. Don't read trends into them yet.
+
+**Pages with impressions:**
+| Page | Impr. | Avg. pos. |
+|---|---|---|
+| /guides/choose-recording-studio-near-baltimore | 23 | 55.5 |
+| /services/video-podcasting | 14 | 32.9 |
+| / | 11 | 39.0 |
+| /guides/prepare-for-recording-session | 11 | 54.5 |
+| /recording-studio-cost-maryland | 8 | 83.1 |
+| /contact | 8 | 134.4 |
+| /services/live-session-performances | 4 | 4.3 |
+| /studio | 4 | 5.0 |
+| /services/mastering | 3 | 5.7 |
+| /book | 3 | 31.0 |
+| /about | 2 | 9.0 |
+| /faq | 1 | 9.0 |
+| /services/voice-over | 1 | 1.0 |
+| /radio | 1 | 3.0 |
+| /gallery | 1 | 4.0 |
+| /services/visit-studio | 1 | 4.0 |
+| /hook-starter | 1 | 5.0 |
+| /submit-project | 1 | 62.0 |
+
+Takeaways:
+- The podcast queries ("business podcast services maryland", "podcast production company maryland") bring the most impressions, through `/services/video-podcasting`. That intent wasn't in the keyword map, so it's a candidate for the next page improvement.
+- Baltimore queries surface the Baltimore guide at about position 55–60, not the home page.
+
+### Google Search Console: Page indexing (report last updated 2026-11-26)
+- **Indexed: 41. Not indexed: 28.**
+- Not-indexed reasons:
+  - Alternate page with proper canonical tag: 20. Expected (redirect and duplicate hosts).
+  - Not found (404): 3. Legacy URLs: `/es/` (crawled 2026-11-11), `/app/website` and `/app/website/cms` (October). None are linked from the site. 404 is the right answer for them; no action.
+  - Excluded by noindex: 1. Legacy Shopify `/services/login_with_shop/authorize?...`. Expected.
+  - Discovered, currently not indexed: 3. `/guides/mixing-vs-mastering`, `/services/4-hour-membership-session`, `/services/live-performance-session`. All three now inspect as "URL is on Google" (live URL Inspection today), so the report is out of date.
+  - Crawled, currently not indexed: 1. Legacy `/products/live-streaming-broadcasting` (crawled Aug 2025). It now 308-redirects to `/services`.
+- **URL Inspection today, all "URL is on Google / Page is indexed":** `/services`, `/guides`, `/guides/release-checklist`, `/guides/logic-pro-garageband-for-beginners`, `/guides/mixing-vs-mastering`, `/guides/choose-recording-studio-near-baltimore`, `/book`, `/faq`, `/contact`, `/services/4-hour-membership-session`, `/services/live-performance-session`.
+  - Every key URL from last week's queue, including `/services`, is now on Google.
+  - **No indexing requests were needed or made** (0 of about 10/day quota used).
+- Search Console Links report: still "Processing data".
+
+### Bing Webmaster Tools
+- **Search Performance:** 0 clicks and 0 impressions (data through 2026-11-28). No keyword data.
+- **Backlinks for our site:** "No data available".
+- **URL submission:** none needed. Every sitemap `lastmod` is on or before 2026-11-25, and all 47 URLs were submitted on 2026-11-25. No new or changed URLs since.
+
+### Manually observed rankings (Firecrawl Google results, top 30, 2026-11-30; not Search Console data)
+| # | Search | Location | 2026-11-25 | **2026-11-30** | Notes |
+|---|---|---|---|---|---|
+| 1 | recording studio Hanover MD | Hanover | not in top 30 | **#3 (`/`), also #8 (`/studio`) and #22 (`/services/recording-session-1-hour`)** | The old vercel.app copy at #7 is gone. Yelp list (incl. Disco Sundays) #1, Linktree #4 |
+| 2 | recording studio near Baltimore | Baltimore | not in top 30 | not in top 30 | Peerspace, Yelp, independentradio.fm list, Omega, Stages |
+| 3 | Maryland Recording Studio | Maryland | not in top 30 | not in top 30 | Yelp lists dominate. GDA #18, Commodore #21. Search Console shows avg. position 5.5 for this query, from 2 impressions |
+| 4 | recording studios Maryland | Maryland | not in top 30 | not in top 30 | Omega #1, Stages #2, Wright Way #3, GDA #7 |
+| 5 | music recording studio near me | Hanover | not in top 30 | **not measurable** | The tool returned Brownsville, TX results, so they aren't localized. Use Search Console instead |
+| 6 | music mixing services Maryland | Maryland | not in top 30 | not in top 30 | SoundBetter #1, Frederick Recording, GDA #3 |
+| 7 | music mastering Maryland | Maryland | not in top 30 | not in top 30 | SoundBetter #1. GDA's "What Is Mastering?" #7 |
+| 8 | artist development Maryland | Maryland | not in top 30 | not in top 30 | Still mostly arts grants and jobs. Artist Development Center (Waldorf) #4–5 |
+
+**Change:** one real gain, for "recording studio Hanover MD", from not in the top 30 to #3, with two more pages in the top 30. The other 7 searches are unchanged.
+
+### Technical check (production, 2026-11-30)
+- **Sitemap:** all 44 URLs return 200 and are self-canonical. None has a noindex meta tag or X-Robots-Tag.
+- **robots.txt:** unchanged (allows all except `/api/`; sitemap referenced).
+- **Internal links:** 44 unique internal paths found across all sitemap pages. All return 200; **0 broken**.
+
+### Business info noticed (read-only, not edited)
+- Linktree's Google snippet still says "Unlimited Recording Membership **$150/month**". The site and Square say $200. Owner to fix; not touched.
+
+### Next steps
+1. Improve `/services/video-podcasting` for the "podcast production / business podcast services Maryland" intent, using real details only. It already draws the most impressions at about position 31–34.
+2. Baltimore queries land on the Baltimore guide at about position 55–60. Strengthen the internal links from that guide to `/` and `/book`.
+3. Outreach: 30 messages are still waiting for owner approval. 0 sent.
+
 ## 2026-11-25 (afternoon): ranking-improvement and authority campaign
 
 ### Verified status
