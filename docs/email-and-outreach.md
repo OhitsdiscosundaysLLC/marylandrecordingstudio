@@ -10,7 +10,7 @@ Set up 2026-11-30. This project has its own Resend key; it does not share or tou
 | `ADMIN_NOTIFICATION_EMAIL` | Set: `ohitsdiscosundays@gmail.com` | The single inbox for every website notification **and** the Reply-To for outreach. Change it here only. |
 | `EMAIL_FROM` | **Not set yet** | Set to `Maryland Recording Studio <hello@marylandrecordingstudio.com>` only after Resend shows the domain as **verified**. Until then: admin alerts use Resend's test sender (delivers only to the Resend account owner's address); customer emails and outreach are blocked. |
 | `EMAIL_REPLY_TO` | Optional | Defaults to `ADMIN_NOTIFICATION_EMAIL`. |
-| `RESEND_WEBHOOK_SECRET` | Set when the webhook is created | Signing secret for `/api/integrations/resend`. |
+| `RESEND_WEBHOOK_SECRET` | Set (sensitive). Resend webhook `d095e808…` → `https://www.marylandrecordingstudio.com/api/integrations/resend` | Signing secret; events: sent, delivered, delivery_delayed, bounced, complained, failed. |
 | `SQUARE_WEBHOOK_SIGNATURE_KEY`, `SQUARE_WEBHOOK_URL` | Not set | Needed only when a Square webhook subscription is created (see below). |
 
 Old names `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL` are still read as fallbacks. All settings live in `api/_lib/email-config.js`.
@@ -64,3 +64,11 @@ Every send is claimed once in `mrs.notifications` by a dedup key before sending,
 | 4 | Baltimore Beat | music@baltimorebeat.com | Same as WTMD |
 
 On hold: #15 MSAC Resource Bulletin (caitlin@mdartplace.org). It offers a free workshop that has not been scheduled. The other 18 messages have no published email; use their contact forms, or add an address in the tracker only once one is published.
+
+## Test results (2026-11-30)
+- Key loaded server-side; `GET /domains` and `/webhooks` OK. No key in the repo or built site (automated test).
+- Test email to `ADMIN_NOTIFICATION_EMAIL`: accepted by Resend (test sender) twice.
+- Real contact-form lead alert at 20:45 PT: Resend webhook recorded `email.sent` then `email.delivered`, and the log shows **delivered**. End-to-end tracking works.
+- Outreach send attempt before domain verification: refused with `sender_not_verified` (correct). 0 of 104 prospects contacted.
+- Unsigned calls to both webhooks: refused.
+- DKIM record `resend._domainkey`: not yet in DNS (NXDOMAIN at 23:45 PT), so the domain is still unverified.
