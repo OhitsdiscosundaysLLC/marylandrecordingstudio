@@ -11,6 +11,107 @@ Google Business Profile: **out of scope; never edited.** The listing data (name,
 - Lighthouse, mobile, before this week's fixes: every page except the home page scored 98–100 on SEO, best practices and accessibility. The home page scored 84 because of layout shift (CLS 0.21) and a console error. Both have been fixed and re-measured; see the latest entry.
 - There is no Search Console access yet, so there is no baseline for impressions, clicks or average position.
 
+## 2026-12-14 (Mon): weekly SEO check
+No weekly entry was recorded for 2026-12-07, so the comparisons below are against 2026-11-30.
+
+### Google Search Console: Performance (last 28 days; data available 2026-11-24 → 2026-12-12)
+| Metric | 2026-11-30 (5 days of data) | **2026-12-14 (19 days of data)** |
+|---|---|---|
+| Clicks | 0 | **2** |
+| Impressions | 87 | **938** |
+| Average CTR | 0% | **0.2%** |
+| Average position | 54 | **31.9** |
+
+The two windows have different lengths, so the impression totals are not like-for-like. The first organic clicks recorded both landed on `/`, and one came from the query "maryland recording studio".
+
+**Top queries (77 in total with impressions):**
+| Query | Clicks | Impr. | Avg. pos. |
+|---|---|---|---|
+| maryland recording studio | 1 | 4 | 14.8 |
+| what is mastering | 0 | **409** | **3.5** |
+| mixing and mastering | 0 | 41 | 79.3 |
+| maryland studios | 0 | 35 | 56.2 |
+| what is mixing | 0 | 34 | 9.5 |
+| mixing mastering | 0 | 25 | 74.6 |
+| md recording studios | 0 | 19 | 55.3 |
+| recording studios in baltimore maryland | 0 | 18 | 56.8 |
+| recording studios baltimore md | 0 | 18 | 59.3 |
+| podcast production company maryland | 0 | 17 | 23.5 |
+| business podcast services maryland | 0 | 17 | 28.6 |
+| disco sundays | 0 | 11 | 8.4 |
+| mixing vs mastering | 0 | 10 | 76.6 |
+| md recording studio | 0 | 8 | 65.1 |
+| recording studio rates | 0 | 8 | 94.4 |
+| maryland recording studios | 0 | 5 | 68.6 |
+| recording artist development | 0 | 4 | 80.8 |
+| recording studio maryland | 0 | 1 | 58.0 |
+| recording studio baltimore | 0 | 1 | 8.0 |
+
+The remaining queries have 1–7 impressions each: mostly mixing vs mastering variants (some in German), studio-cost queries at position 73–97, and four `site:vercel.app` queries that are not relevant.
+
+**Top pages:**
+| Page | Clicks | Impr. | Avg. pos. |
+|---|---|---|---|
+| / | 2 | 80 | 45.8 |
+| /guides/mixing-vs-mastering | 0 | **578** | 18.8 |
+| /guides/choose-recording-studio-near-baltimore | 0 | 68 | 49.4 |
+| /recording-studio-cost-maryland | 0 | 40 | 69.3 |
+| /services/video-podcasting | 0 | 35 | 25.6 |
+| /about | 0 | 26 | 69.7 |
+| /contact | 0 | 20 | 118.2 |
+| /guides/prepare-for-recording-session | 0 | 17 | 41.2 |
+| /book | 0 | 16 | 54.5 |
+| /submit-project | 0 | 12 | 65.5 |
+(36 pages have impressions.)
+
+Takeaways:
+- Most of the impressions come from `/guides/mixing-vs-mastering`: "what is mastering" has 409 impressions at position 3.5, with **0 clicks**. Search Console flagged the query as up 103%. A page at position 3–4 with no clicks points to the title and description not matching the "what is mastering" question. Retesting the title and meta description is the highest-value next step. The query is informational and national, not local.
+- The local commercial queries (maryland studios, md recording studios, Baltimore studio queries) still sit around position 55–60.
+- The podcast queries improved slightly: 23.5 and 28.6, from 30.8 and 34.4.
+
+### Google Search Console: Page indexing (chart through about 2026-12-12)
+- **Indexed: 44** (was 41). **Not indexed: 26** (was 28).
+- Alternate page with proper canonical tag: 20 (expected).
+- Not found (404): **4** (was 3). The new one is the legacy `/app/cms`, crawled 2026-12-06. It isn't linked from the site, and it returns 404 in production. Like `/es/`, `/app/website` and `/app/website/cms`, it needs no action.
+- Excluded by noindex: 1 (the legacy Shopify login, expected).
+- Crawled, currently not indexed: 1 (the legacy `/products/live-streaming-broadcasting`, which 308-redirects).
+- Discovered, currently not indexed: **0** (was 3).
+- **URL Inspection today: every page below is "URL is on Google":** `/artist-development`, `/services/mixing`, `/services/mastering`, `/services/unlimited-membership`, `/services/video-podcasting`, `/recording-studio-cost-maryland`, `/guides/release-checklist`, `/guides/logic-pro-garageband-for-beginners`.
+- **No indexing requests needed or made** (0 of the daily quota used).
+- **Links report (first data):** 1 external link, from facebook.com to `/`, with empty anchor text. It is most likely the studio's own Facebook post, so it's **not counted** as an earned referring domain. Internal links: 505.
+
+### Bing Webmaster Tools
+- **Not checked. The Chrome profile is signed out of Bing Webmaster Tools**, and it redirects to the sign-up page. I can't sign in on the owner's behalf. The owner needs to sign in to Bing Webmaster Tools in this Chrome profile, with the account that imported the property on 2026-11-25.
+- URL submission: none needed. The highest sitemap `lastmod` is still 2026-11-25, so no URLs are new or changed since the 2026-11-25 submission.
+
+### Manually observed rankings (Firecrawl Google results, top 30, 2026-12-14; not Search Console data)
+| # | Search | Location | 2026-11-30 | **2026-12-14** | Notes |
+|---|---|---|---|---|---|
+| 1 | recording studio Hanover MD | Hanover | #3 (`/`), #8 `/studio`, #22 `/services/recording-session-1-hour` | **#3 (`/`), #9 (`/contact`)** | `/studio` and the 1-hour session page are no longer in the top 30. ARK Recording Studio's Facebook and Instagram are #1–2, Yelp list #4, studiorecord.world Hanover #5, and studiorecord.world's Disco Sundays listing #12 |
+| 2 | recording studio near Baltimore | Baltimore | not in top 30 | not in top 30 | Stages, Yelp, Wright Way, BCPL, Orion, Lineup Room |
+| 3 | Maryland Recording Studio | Maryland | not in top 30 | not in top 30 | Omega #1, GDA #2, Commodore #9. Search Console shows avg. position 14.8 and 1 click for this query |
+| 4 | recording studios Maryland | Maryland | not in top 30 | not in top 30 | Omega, Stages, GDA, HighLife, Wright Way |
+| 5 | music recording studio near me | Hanover | not measurable | **not measurable** | Results were again not localized (Maine, CA, AZ) |
+| 6 | music mixing services Maryland | Maryland | not in top 30 | not in top 30 | Omega, Stages, SoundBetter, Blue Room |
+| 7 | music mastering Maryland | Maryland | not in top 30 | not in top 30 | Blue Room, SoundBetter, Tonal Park |
+| 8 | artist development Maryland | Maryland | not in top 30 | **#9 (`/artist-development`)** | New this week. MSAC #1, Artist Development Center (Waldorf) #2/#4 |
+
+**Changes:** "artist development Maryland" went from not in the top 30 to #9. "Recording studio Hanover MD" held #3. `/studio` and the 1-hour session page dropped out of that top 30, and `/contact` appeared at #9. The other 5 measurable searches are unchanged (not in the top 30).
+
+### Technical check (production, 2026-12-14; run from the browser because the workspace can't reach the site)
+- **Sitemap:** 44 URLs, all 200 and self-canonical, none with noindex (meta or X-Robots-Tag). Highest `lastmod` 2026-11-25.
+- **Internal links:** 44 unique internal paths across all sitemap pages, all 200; **0 broken**.
+- **robots.txt:** unchanged.
+
+### Citation found (read-only)
+- **studiorecord.world has an unclaimed "Disco Sundays, LLC" listing** (Hanover), with the correct phone (833) 559-7876 and Square booking. Its **website button points to discosundays.com, not marylandrecordingstudio.com**, so it is not a backlink to this site. The owner could claim it at studiorecord.world/list-your-studio and set the website to marylandrecordingstudio.com. That needs the owner's approval, because it means submitting a form.
+
+### Next steps
+1. Rewrite the title and meta description of `/guides/mixing-vs-mastering` around "What is mastering? (and how it differs from mixing)". It gets 409 impressions at position 3.5 with 0 clicks. Measure the CTR change over the following 2 weeks.
+2. The owner signs in to Bing Webmaster Tools in Chrome so the weekly Bing check can run.
+3. The owner decides whether to claim the studiorecord.world listing and point it to the site.
+4. Outreach: still 0 sent; 30 messages are waiting for approval.
+
 ## 2026-11-30 (Mon): weekly SEO check
 
 ### Google Search Console: Performance (last 28 days; data available 2026-11-24 → 2026-11-28)

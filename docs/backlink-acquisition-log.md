@@ -24,6 +24,17 @@ Only count a link once it is **live and verified**. A pitch, an email or a socia
 
 Outreach status: 30 messages ready in `docs/outreach-messages.md`, **0 sent**, waiting for owner approval and a sending account.
 
+## Weekly check: 2026-12-14
+| Source | Result |
+|---|---|
+| Bing Webmaster Tools → Backlinks (your site) | **Not checked**: Chrome is signed out of Bing Webmaster Tools. Owner sign-in needed |
+| Google Search Console → Links | First data: **1 external link**, facebook.com → `/` (empty anchor). Most likely the studio's own Facebook post (owned social), so **not counted** |
+| Web search for `"marylandrecordingstudio.com"` off-site | No third-party pages found (results were competitor home pages only) |
+| studiorecord.world/maryland/hanover/disco-sundays-llc/ | Unclaimed listing. Phone correct, Square booking link. **Website button → discosundays.com** (not our domain). YouTube/X links are nofollow. **Not a backlink to marylandrecordingstudio.com.** Owner could claim it and change the website URL (form submission, needs approval) |
+| Acquired links to verify | None (no outreach sent) |
+
+**Referring domains: 0 verified** (no change since 2026-11-25).
+
 ## Competitor backlink gap (Bing Webmaster Tools "Backlinks To Any Site", 2026-11-25)
 | Competitor | Ranks for | Referring domains | Top sources | What it means for us |
 |---|---|---|---|---|
@@ -75,6 +86,8 @@ That's 20 competitor-derived opportunities, all mapped to a message or an action
 |---|---|---|---|---|---|---|---|
 | 2026-11-25 | All 30 high-priority prospects | Messages prepared (docs/outreach-messages.md) | **Waiting for owner approval to send** | n/a | No | n/a | n/a |
 | 2026-11-30 | All 30 high-priority prospects | Weekly check: still unsent | **Waiting for owner approval to send** | n/a | No | n/a | n/a |
+| 2026-12-14 | All 30 high-priority prospects | Weekly check: still unsent | **Waiting for owner approval to send** | n/a | No | n/a | n/a |
+| 2026-12-14 | studiorecord.world (existing Disco Sundays listing) | Found; claim + set website to marylandrecordingstudio.com | **Waiting for owner approval** (form) | n/a | No (links to discosundays.com) | n/a | n/a |
 
 ## Weekly process (each Monday)
 1. Send the approved messages for the week (5 to 8), one at a time, from the business email.
